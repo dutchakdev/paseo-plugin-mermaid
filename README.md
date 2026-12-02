@@ -295,3 +295,5 @@ for the flow and [CHANGELOG.md](CHANGELOG.md) for what changed.
 ## License
 
 MIT
+
+For Paseo 0.19, use Node.js 22.16 or later on the daemon. This plugin also supports the earlier Paseo versions listed above.
