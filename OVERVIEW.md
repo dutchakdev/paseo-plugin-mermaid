@@ -8,7 +8,7 @@ On Paseo 0.13 and newer, the text around a diagram uses Paseo's own Markdown, so
 
 With Better Paseo installed, turn off its "Plugin markdown for replies" setting, which is on by default. Paseo gives a reply to the first plugin that takes it, `better-paseo` comes first, and with that setting on it shows mermaid blocks as code before this plugin sees them.
 
-Each diagram has a toolbar to zoom, fit to view, pop out to a larger view, and show the code. Zoom matches Paseo's own diagram viewer: 100% is the drawing fitted to the row.
+Select labels directly, or use **Copy text** and **Copy source**. **Pop out** opens the full-screen viewer. Drag the canvas to pan, zoom with the wheel or a pinch, and double-click the canvas to fit. Use Escape or Close to return to the chat. Zoom matches Paseo's own diagram viewer: 100% is the drawing fitted to the row.
 
 On Paseo 0.13 and newer, `.mmd` and `.mermaid` files open in the file tab as a diagram, which redraws when the file changes on disk.
 

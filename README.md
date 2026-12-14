@@ -134,7 +134,8 @@ diagram box uses, so a reader who knows one knows the other.
 | **Zoom in / out** | Steps by ×1.25 and ÷1.25 between 25% and 400%. A button goes quiet at its limit. |
 | **100%** | The zoom relative to the fitted drawing. Fitted means scaled to the width of the row, grown a little when small, and never shrunk past the point where labels stop being readable. |
 | **Fit to view** | In the row: show the whole drawing across the row, even below the readability floor, for the wide ones that would otherwise scroll sideways. It never grows a drawing past 100%. In the pop-out: fit both axes of the window. Quiet once it is there. |
-| **Pop out** | Opens the drawing in a host modal, fitted to the window on both axes, with the same toolbar. Zoomed past the window, it scrolls on both axes. |
+| **Pop out** | Opens a full-screen viewer with separate zoom. Drag the canvas to pan, zoom with the wheel, trackpad or pinch, and double-click the canvas to fit. Press Escape or Close to return. |
+| **Copy text / Copy source** | Copy diagram labels and messages or the original Mermaid code. Select an individual label directly to copy just that part. |
 | **Show code** | Swaps the drawing for its Mermaid source and quiets the zoom controls until you switch back. |
 
 Zooming in the row makes the row taller and, past its width, scrolls it

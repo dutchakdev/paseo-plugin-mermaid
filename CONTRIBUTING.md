@@ -50,3 +50,7 @@ Publishing uses npm trusted publishing, so the repository stores no npm token. T
 ## Live validation
 
 Run the checks, then `paseo plugin reload mermaid` and `paseo plugin ls` (expect `running`). Ask an agent for a flowchart and a sequence diagram and watch them while the message streams, not only after it completes; check the toolbar, pop out, a compact window, and both themes.
+
+## Paseo compatibility
+
+The daily [compatibility workflow](.github/workflows/paseo-compat.yml) tests npm's stable Paseo release on macOS and Linux. It checks both manifest ranges, runs type checks and tests with that SDK, then starts an isolated loopback daemon and waits for the plugin to load. For a local run use a disposable checkout. Run `npm ci --ignore-scripts`, `npm run build --if-present`, then `node scripts/paseo-compat.mjs`. This replaces the checkout's installed SDK without changing the lockfile.

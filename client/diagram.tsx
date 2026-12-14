@@ -147,7 +147,7 @@ function NodeView({ node, theme }: { node: LaidOutNode; theme: PluginTheme }) {
             backgroundColor: theme.colors.surface0,
           }}
         />
-        <Text numberOfLines={2} style={{ color: theme.colors.foreground, fontSize: 12, textAlign: "center" }}>
+        <Text testID="mermaid-label" selectable numberOfLines={2} style={{ color: theme.colors.foreground, fontSize: 12, textAlign: "center" }}>
           {node.label}
         </Text>
       </View>
@@ -159,7 +159,7 @@ function NodeView({ node, theme }: { node: LaidOutNode; theme: PluginTheme }) {
       <View style={common}>
         <Outline node={node} theme={theme} />
         <View style={[{ position: "absolute", alignItems: "center", justifyContent: "center", paddingHorizontal: 8 }, labelArea(node)]}>
-          <Text style={{ color: theme.colors.foreground, fontSize: 12, textAlign: "center" }}>{node.label}</Text>
+          <Text testID="mermaid-label" selectable style={{ color: theme.colors.foreground, fontSize: 12, textAlign: "center" }}>{node.label}</Text>
         </View>
       </View>
     );
@@ -194,7 +194,7 @@ function NodeView({ node, theme }: { node: LaidOutNode; theme: PluginTheme }) {
           }}
         />
       ) : null}
-      <Text style={{ color: theme.colors.foreground, fontSize: 12, textAlign: "center" }}>{node.label}</Text>
+      <Text testID="mermaid-label" selectable style={{ color: theme.colors.foreground, fontSize: 12, textAlign: "center" }}>{node.label}</Text>
     </View>
   );
 }
@@ -459,7 +459,7 @@ function EdgeView({ edge, theme }: { edge: LaidOutEdge; theme: PluginTheme }) {
       ))}
       {edge.arrowAt ? <Arrow at={edge.arrowAt} color={color} /> : null}
       {edge.label && edge.labelAt ? (
-        <Text
+        <Text testID="mermaid-label" selectable
           numberOfLines={1}
           style={{
             position: "absolute",
@@ -562,7 +562,7 @@ function SequenceView({
               backgroundColor: theme.colors.surface0,
             }}
           >
-            <Text numberOfLines={1} style={{ color: theme.colors.foreground, fontSize: 12 }}>
+            <Text testID="mermaid-label" selectable numberOfLines={1} style={{ color: theme.colors.foreground, fontSize: 12 }}>
               {column.label}
             </Text>
           </View>
@@ -606,7 +606,7 @@ function EventView({
           backgroundColor: theme.colors.surface0,
         }}
       >
-        <Text style={{ color: theme.colors.foregroundMuted, fontSize: 11, textAlign: "center" }}>{event.text}</Text>
+        <Text testID="mermaid-label" selectable style={{ color: theme.colors.foregroundMuted, fontSize: 11, textAlign: "center" }}>{event.text}</Text>
       </View>
     );
   }
@@ -634,7 +634,7 @@ function EventView({
           }}
         />
         <Arrow at={{ x, y: y + 29.25, direction: "left" }} color={color} />
-        <Text
+        <Text testID="mermaid-label" selectable
           numberOfLines={1}
           style={{
             position: "absolute",
@@ -658,7 +658,7 @@ function EventView({
 
   return (
     <>
-      <Text
+      <Text testID="mermaid-label" selectable
         numberOfLines={1}
         style={{
           position: "absolute",
