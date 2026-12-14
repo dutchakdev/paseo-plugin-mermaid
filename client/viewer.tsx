@@ -1,5 +1,7 @@
 import type { PluginTheme } from "@getpaseo/plugin";
-import { Icon, Modal, ScrollView as SheetScrollView } from "@getpaseo/plugin/client/react-native";
+import { Modal, SafeAreaView } from "react-native";
+import { diagramText, fit, move } from "../shared/viewport";
+import { Viewport } from "./viewport";
 import React, { useMemo, useState } from "react";
 import { LayoutChangeEvent, ScrollView, StyleSheet, Text, View } from "react-native";
 import { fitScale, overflowsAfterFit } from "../shared/layout";
@@ -87,6 +89,8 @@ function RowViewer({
   return (
     <View style={{ gap: 8 }}>
       <Toolbar
+        text={() => diagramText(parsed)}
+        source={source}
         theme={theme}
         compact={compact}
         zoom={zoom}
@@ -126,14 +130,6 @@ function RowViewer({
   );
 }
 
-/**
- * The drawing in a host modal.
- *
- * Here 100% means fitted to the window on both axes, which grows a small
- * drawing as far as the window allows: seeing it large is what popping out is
- * for. Past the window the drawing scrolls on both axes rather than being
- * panned, since a scroll view is something every platform here already has.
- */
 function PopOut({
   parsed,
   source,
@@ -149,7 +145,10 @@ function PopOut({
 }) {
   const natural = naturalSize(parsed);
   const [viewport, setViewport] = useState<Size>({ width: 0, height: 0 });
-  const [zoom, setZoom] = useState(1);
+  const [camera, setCamera] = useState(fit);
+  const { zoom } = camera;
+  const step = (fn: (value: number) => number) => setCamera(value =>
+    move(value, fit, fit, fn(value.zoom) / value.zoom));
   const [showCode, setShowCode] = useState(false);
 
   const onLayout = (event: LayoutChangeEvent) => {
@@ -159,51 +158,29 @@ function PopOut({
     if (next.width !== viewport.width || next.height !== viewport.height) setViewport(next);
   };
 
-  const scale = fitBothScale(natural, viewport, POP_OUT_PADDING) * zoom;
+  const base = fitBothScale(natural, viewport, POP_OUT_PADDING);
+  const scale = base * zoom;
   const box = { width: Math.floor(natural.width * scale), height: Math.floor(natural.height * scale) };
-
   return (
-    <Modal
-      title="Diagram"
-      icon={<Icon name="Workflow" size={16} color={theme.colors.foregroundMuted} />}
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <Modal.Content scrollable={false} style={{ flex: 1 }} contentContainerStyle={{ flex: 1, padding: 0, gap: 0 }}>
-        <View style={{ flex: 1, minHeight: 0, gap: 8, padding: compact ? 12 : 16 }}>
-          <Toolbar
-            theme={theme}
-            compact={compact}
-            zoom={zoom}
-            fitZoom={1}
-            showCode={showCode}
-            onZoomIn={() => setZoom(zoomIn)}
-            onZoomOut={() => setZoom(zoomOut)}
-            onFit={() => setZoom(1)}
-            onToggleCode={() => setShowCode((shown) => !shown)}
-          />
+    <Modal visible presentationStyle="fullScreen" onRequestClose={onClose}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.surface0 }}>
+        <View style={{ flex: 1, gap: 8, padding: compact ? 10 : 16 }}>
+          <Toolbar theme={theme} compact={compact} source={source} text={() => diagramText(parsed)}
+            zoom={zoom} fitZoom={1} showCode={showCode} onClose={onClose}
+            onZoomIn={() => step(zoomIn)} onZoomOut={() => step(zoomOut)}
+            onFit={() => setCamera(fit)} onToggleCode={() => setShowCode(shown => !shown)} />
           <View style={{ flex: 1, minHeight: 0 }} onLayout={onLayout}>
             {showCode ? (
-              <SheetScrollView style={{ flex: 1 }}>
-                <Source source={source} theme={theme} />
-              </SheetScrollView>
+              <ScrollView style={{ flex: 1 }}><Source source={source} theme={theme} /></ScrollView>
             ) : (
-              <SheetScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={!compact}
-                  style={{ alignSelf: "stretch" }}
-                  contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: POP_OUT_PADDING }}
-                >
-                  <Scaled parsed={parsed} natural={natural} scale={scale} box={box} theme={theme} />
-                </ScrollView>
-              </SheetScrollView>
+              <Viewport size={viewport} camera={camera} setCamera={setCamera}
+                drawing={{ width: natural.width * base, height: natural.height * base }}>
+                <Scaled parsed={parsed} natural={natural} scale={scale} box={box} theme={theme} />
+              </Viewport>
             )}
           </View>
         </View>
-      </Modal.Content>
+      </SafeAreaView>
     </Modal>
   );
 }
@@ -241,7 +218,7 @@ function Source({ source, theme }: { source: string; theme: PluginTheme }) {
         padding: 10,
       }}
     >
-      <Text selectable style={{ color: theme.colors.foreground, fontFamily: "Menlo", fontSize: 12, lineHeight: 18 }}>
+      <Text selectable style={{ color: theme.colors.foreground, fontFamily: "Menlo", fontSize: (theme as PluginTheme & { fontSize?: { code: number } }).fontSize?.code ?? 12 }}>
         {source}
       </Text>
     </View>

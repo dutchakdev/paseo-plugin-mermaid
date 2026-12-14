@@ -1,3 +1,4 @@
+import * as ui from "@getpaseo/plugin/client/react-native";
 import type { PluginTheme } from "@getpaseo/plugin";
 import { Icon } from "@getpaseo/plugin/client/react-native";
 import React from "react";
@@ -25,6 +26,9 @@ export interface ToolbarProps {
   onToggleCode(): void;
   /** Absent inside the pop-out, where there is nowhere further to go. */
   onPopOut?(): void;
+  onClose?(): void;
+  source: string;
+  text(): string;
 }
 
 export function Toolbar({
@@ -37,10 +41,19 @@ export function Toolbar({
   onZoomOut,
   onFit,
   onToggleCode,
-  onPopOut,
+  onPopOut, onClose, source, text,
 }: ToolbarProps) {
   const enabled = toolbarState({ zoom, fitZoom, showCode });
   const button = { theme, compact };
+  const toast = ui.useToast();
+  async function copy(value: string) {
+    try {
+      await ui.copyText(value);
+      toast.show("Copied", { variant: "success" });
+    } catch {
+      toast.show("Could not copy. Select the text manually.", { variant: "error" });
+    }
+  }
 
   return (
     <View
@@ -58,7 +71,7 @@ export function Toolbar({
           style={{
             minWidth: 40,
             textAlign: "center",
-            fontSize: 12,
+            fontSize: (theme as PluginTheme & {fontSize?: {sm:number}}).fontSize?.sm ?? 12,
             // Digits of equal width, so 80% → 100% → 125% does not nudge the buttons.
             fontVariant: ["tabular-nums"],
             color: theme.colors.foregroundMuted,
@@ -73,6 +86,13 @@ export function Toolbar({
           <ToolButton {...button} icon="Maximize2" label="Pop out" onPress={onPopOut} disabled={!enabled.popOut} />
         ) : null}
       </View>
+      {typeof ui.copyText === "function" ? (
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <ToolButton {...button} icon="Copy" label="Copy text" onPress={() => void copy(text())} />
+          <ToolButton {...button} icon="Clipboard" label="Copy source" onPress={() => void copy(source)} />
+        </View>
+      ) : null}
+      {onClose ? <ToolButton {...button} icon="X" label="Close" onPress={onClose} /> : null}
       <ToolButton
         {...button}
         icon={showCode ? "Workflow" : "Code"}
@@ -120,7 +140,7 @@ function ToolButton({
         flexDirection: "row",
         alignItems: "center",
         gap: 5,
-        height,
+        minHeight: height,
         paddingHorizontal: compact ? 9 : 8,
         borderRadius: 6,
         borderWidth: 1,
@@ -137,7 +157,7 @@ function ToolButton({
             size={14}
             color={hovered && !disabled ? theme.colors.foreground : theme.colors.foregroundMuted}
           />
-          {compact ? null : <Text style={{ fontSize: 12, color: theme.colors.foreground }}>{label}</Text>}
+          {compact ? null : <Text style={{ fontSize: (theme as PluginTheme & {fontSize?: {sm:number}}).fontSize?.sm ?? 12, color: theme.colors.foreground }}>{label}</Text>}
         </>
       )}
     </Pressable>

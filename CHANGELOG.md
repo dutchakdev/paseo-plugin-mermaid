@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 - 2026-12-14
+
+### Changed
+
+- Open diagrams full screen with drag, wheel and pinch controls. Select individual labels, copy diagram text or copy the source. Respect the host text size in the toolbar and source view.
+
 ## 0.5.3 - 2026-12-02
 
 ### Changed
